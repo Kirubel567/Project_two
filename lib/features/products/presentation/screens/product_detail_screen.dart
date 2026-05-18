@@ -110,7 +110,6 @@ class _ProductDetailScreenState
               children: [
                 CustomScrollView(
                   slivers: [
-                    // ── Hero image AppBar ──
                     SliverAppBar(
                       expandedHeight: 300,
                       pinned: true,
@@ -153,7 +152,6 @@ class _ProductDetailScreenState
                       ),
                     ),
 
-                    // ── Detail content ──
                     SliverToBoxAdapter(
                       child: Container(
                         color: AppTheme.bgSurface,
@@ -163,7 +161,6 @@ class _ProductDetailScreenState
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
                           children: [
-                            // Category + rating row
                             Row(
                               children: [
                                 Container(
@@ -255,7 +252,6 @@ class _ProductDetailScreenState
                   ],
                 ),
 
-                // ── Bottom action bar ──
                 Positioned(
                   bottom: 0,
                   left: 0,

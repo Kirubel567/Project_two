@@ -6,12 +6,10 @@ import 'product_state.dart';
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
   final ProductRepository repository;
 
-  // Internal cache used by optimistic updates
   List _cachedProducts = [];
 
   ProductBloc(this.repository) : super(ProductInitial()) {
 
-    /// READ ALL
     on<LoadProducts>((event, emit) async {
       emit(ProductLoading());
       try {
@@ -23,7 +21,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       }
     });
 
-    /// READ SINGLE
     on<LoadProduct>((event, emit) async {
       emit(ProductLoading());
       try {
@@ -34,13 +31,11 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       }
     });
 
-    /// CREATE — optimistic: append API response to cached list
     on<CreateProduct>((event, emit) async {
       emit(ProductLoading());
       try {
         final created = await repository.createProduct(event.product);
         emit(ProductOperationSuccess('Product added successfully!'));
-        // FakeStore returns the new product with a new id — append it
         final updated = [..._cachedProducts, created];
         _cachedProducts = List.from(updated);
         emit(ProductsLoaded(List.from(updated)));
@@ -49,7 +44,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       }
     });
 
-    /// UPDATE — optimistic: replace item in cached list
     on<UpdateProduct>((event, emit) async {
       emit(ProductLoading());
       try {
@@ -62,7 +56,6 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       }
     });
 
-    /// DELETE — optimistic: remove item from cached list by ID
     on<DeleteProduct>((event, emit) async {
       emit(ProductLoading());
       try {

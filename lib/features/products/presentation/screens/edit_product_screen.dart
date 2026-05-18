@@ -259,7 +259,6 @@ class _EditProductScreenState extends State<EditProductScreen> {
   }
 }
 
-// ── Shared form widgets ────────────────────────────────────────────────────
 
 class _Label extends StatelessWidget {
   final String text;

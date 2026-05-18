@@ -103,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Shop',
+                Text('Product-Store',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 28,
@@ -254,7 +254,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// ── Product Card ─────────────────────────────────────────────────────────────
 
 class _ProductCard extends StatelessWidget {
   final Product product;
@@ -311,7 +310,6 @@ class _ProductCard extends StatelessWidget {
               ),
             ),
 
-            // ── Right: info ──
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -388,7 +386,6 @@ class _ProductCard extends StatelessWidget {
               ),
             ),
 
-            // ── Chevron ──
             const Padding(
               padding: EdgeInsets.only(right: 12),
               child: Icon(Icons.chevron_right_rounded,
