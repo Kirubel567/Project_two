@@ -1,72 +1,80 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:projecttwo/core/theme/app_theme.dart';
-import 'package:projecttwo/features/gadgets/data/models/gadget.dart';
-import 'package:projecttwo/features/gadgets/presentation/bloc/gadget_bloc.dart';
-import 'package:projecttwo/features/gadgets/presentation/bloc/gadget_event.dart';
-import 'package:projecttwo/features/gadgets/presentation/bloc/gadget_state.dart';
+import 'package:projecttwo/features/products/data/models/product.dart';
+import 'package:projecttwo/features/products/presentation/bloc/product_bloc.dart';
+import 'package:projecttwo/features/products/presentation/bloc/product_event.dart';
+import 'package:projecttwo/features/products/presentation/bloc/product_state.dart';
 
-class EditGadgetScreen extends StatefulWidget {
-  final Gadget gadget;
-  const EditGadgetScreen({super.key, required this.gadget});
+class EditProductScreen extends StatefulWidget {
+  final Product product;
+  const EditProductScreen({super.key, required this.product});
 
   @override
-  State<EditGadgetScreen> createState() => _EditGadgetScreenState();
+  State<EditProductScreen> createState() =>
+      _EditProductScreenState();
 }
 
-class _EditGadgetScreenState extends State<EditGadgetScreen> {
+class _EditProductScreenState extends State<EditProductScreen> {
   final _formKey   = GlobalKey<FormState>();
-  late TextEditingController _nameCtrl;
+  late TextEditingController _titleCtrl;
   late TextEditingController _priceCtrl;
-  late TextEditingController _yearCtrl;
   late TextEditingController _descCtrl;
+  late TextEditingController _imageCtrl;
   late String _selectedCategory;
 
-  final List<String> _categories = [
-    'Laptop', 'Phone', 'Tablet', 'Wearable', 'Other',
+  static const List<String> _categories = [
+    'electronics',
+    'jewelery',
+    "men's clothing",
+    "women's clothing",
   ];
 
   @override
   void initState() {
     super.initState();
-    _nameCtrl  = TextEditingController(text: widget.gadget.name);
+    _titleCtrl = TextEditingController(
+        text: widget.product.title);
     _priceCtrl = TextEditingController(
-        text: widget.gadget.data.price.toString());
-    _yearCtrl  = TextEditingController(
-        text: widget.gadget.data.year.toString());
+        text: widget.product.price.toString());
     _descCtrl  = TextEditingController(
-        text: widget.gadget.data.description);
-    _selectedCategory = _categories.contains(widget.gadget.data.category)
-        ? widget.gadget.data.category
-        : 'Other';
+        text: widget.product.description);
+    _imageCtrl = TextEditingController(
+        text: widget.product.image);
+    _selectedCategory =
+        _categories.contains(widget.product.category)
+            ? widget.product.category
+            : 'electronics';
   }
 
   @override
   void dispose() {
-    _nameCtrl.dispose();
+    _titleCtrl.dispose();
     _priceCtrl.dispose();
-    _yearCtrl.dispose();
     _descCtrl.dispose();
+    _imageCtrl.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    final updated = Gadget(
-      id: widget.gadget.id,
-      name: _nameCtrl.text.trim(),
-      data: GadgetData(
-        year:        int.tryParse(_yearCtrl.text.trim()) ??
-            widget.gadget.data.year,
-        price:       double.tryParse(_priceCtrl.text.trim()) ??
-            widget.gadget.data.price,
-        category:    _selectedCategory,
-        description: _descCtrl.text.trim(),
-      ),
+    final updated = Product(
+      id:          widget.product.id,
+      title:       _titleCtrl.text.trim(),
+      price:       double.tryParse(_priceCtrl.text.trim()) ??
+          widget.product.price,
+      description: _descCtrl.text.trim(),
+      category:    _selectedCategory,
+      image:       _imageCtrl.text.trim().isNotEmpty
+          ? _imageCtrl.text.trim()
+          : widget.product.image,
+      rating:      widget.product.rating,
     );
 
-    context.read<GadgetBloc>().add(UpdateGadget(widget.gadget.id, updated));
+    context
+        .read<ProductBloc>()
+        .add(UpdateProduct(widget.product.id, updated));
   }
 
   @override
@@ -78,8 +86,8 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Edit Gadget'),
-            Text('Update the gadget information',
+            const Text('Edit Product'),
+            Text('Update the product information',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
@@ -89,9 +97,9 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
         ),
         toolbarHeight: 64,
       ),
-      body: BlocConsumer<GadgetBloc, GadgetState>(
+      body: BlocConsumer<ProductBloc, ProductState>(
         listener: (context, state) {
-          if (state is GadgetOperationSuccess) {
+          if (state is ProductOperationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Row(children: [
@@ -108,10 +116,10 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
               ),
             );
           }
-          if (state is GadgetDetailLoaded) {
+          if (state is ProductDetailLoaded) {
             Navigator.pop(context);
           }
-          if (state is GadgetError) {
+          if (state is ProductError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('Error: ${state.message}'),
@@ -125,7 +133,7 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
           }
         },
         builder: (context, state) {
-          final isLoading = state is GadgetLoading;
+          final isLoading = state is ProductLoading;
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Form(
@@ -138,18 +146,21 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
                       color: AppTheme.bgCard,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                          color: AppTheme.borderLight, width: 0.5),
+                          color: AppTheme.borderLight,
+                          width: 0.5),
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
                         _Field(
-                          label: 'GADGET NAME',
-                          controller: _nameCtrl,
-                          hint: 'Gadget name',
-                          validator: (v) => v == null || v.isEmpty
-                              ? 'Name is required'
-                              : null,
+                          label: 'PRODUCT TITLE',
+                          controller: _titleCtrl,
+                          hint: 'Product title',
+                          validator: (v) =>
+                              v == null || v.isEmpty
+                                  ? 'Title is required'
+                                  : null,
                         ),
                         const SizedBox(height: 16),
                         const _Label('CATEGORY'),
@@ -157,7 +168,8 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
                         Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius:
+                                BorderRadius.circular(12),
                             border: Border.all(
                                 color: AppTheme.borderLight,
                                 width: 0.5),
@@ -166,17 +178,19 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
                             child: DropdownButton<String>(
                               value: _selectedCategory,
                               isExpanded: true,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16),
-                              borderRadius: BorderRadius.circular(12),
+                              padding:
+                                  const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                              borderRadius:
+                                  BorderRadius.circular(12),
                               items: _categories
-                                  .map((c) => DropdownMenuItem(
-                                        value: c,
-                                        child: Text(c),
-                                      ))
+                                  .map((c) =>
+                                      DropdownMenuItem(
+                                          value: c,
+                                          child: Text(c)))
                                   .toList(),
-                              onChanged: (v) =>
-                                  setState(() => _selectedCategory = v!),
+                              onChanged: (v) => setState(
+                                  () => _selectedCategory = v!),
                             ),
                           ),
                         ),
@@ -197,44 +211,37 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
                         ),
                         const SizedBox(height: 16),
                         _Field(
-                          label: 'RELEASE YEAR',
-                          controller: _yearCtrl,
-                          hint: '2024',
-                          keyboardType: TextInputType.number,
-                          validator: (v) {
-                            if (v == null || v.isEmpty)
-                              return 'Year is required';
-                            if (int.tryParse(v) == null)
-                              return 'Enter a valid year';
-                            return null;
-                          },
+                          label: 'IMAGE URL',
+                          controller: _imageCtrl,
+                          hint: 'https://…',
                         ),
                         const SizedBox(height: 16),
                         _Field(
                           label: 'DESCRIPTION',
                           controller: _descCtrl,
-                          hint: 'Specs, features…',
+                          hint: 'Product details…',
                           maxLines: 4,
-                          validator: (v) => v == null || v.isEmpty
-                              ? 'Description is required'
-                              : null,
+                          validator: (v) =>
+                              v == null || v.isEmpty
+                                  ? 'Description is required'
+                                  : null,
                         ),
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
                   SizedBox(
                     width: double.infinity,
                     height: 54,
                     child: ElevatedButton(
                       onPressed: isLoading ? null : _submit,
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1A3A2E)),
+                          backgroundColor:
+                              const Color(0xFF1A3A2E)),
                       child: isLoading
                           ? const SizedBox(
-                              width: 22, height: 22,
+                              width: 22,
+                              height: 22,
                               child: CircularProgressIndicator(
                                   color: Colors.white,
                                   strokeWidth: 2.5))
@@ -252,7 +259,7 @@ class _EditGadgetScreenState extends State<EditGadgetScreen> {
   }
 }
 
-// ── Shared form widgets (local to this feature) ────────────────────────────
+// ── Shared form widgets ────────────────────────────────────────────────────
 
 class _Label extends StatelessWidget {
   final String text;
@@ -302,16 +309,18 @@ class _Field extends StatelessWidget {
           keyboardType: keyboardType,
           validator: validator,
           style: const TextStyle(
-              fontSize: 15,
-              color: AppTheme.textPrimary,
-              fontWeight: FontWeight.w500),
+            fontSize: 15,
+            color: AppTheme.textPrimary,
+            fontWeight: FontWeight.w500,
+          ),
           decoration: InputDecoration(
             hintText: hint,
             prefixText: prefixText,
             hintStyle: const TextStyle(
-                color: AppTheme.textMuted,
-                fontWeight: FontWeight.w400,
-                fontSize: 14),
+              color: AppTheme.textMuted,
+              fontWeight: FontWeight.w400,
+              fontSize: 14,
+            ),
           ),
         ),
       ],

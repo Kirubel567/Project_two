@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:projecttwo/core/theme/app_theme.dart';
-import 'package:projecttwo/features/gadgets/presentation/bloc/gadget_bloc.dart';
-import 'package:projecttwo/features/gadgets/presentation/bloc/gadget_event.dart';
-import 'package:projecttwo/features/gadgets/presentation/bloc/gadget_state.dart';
-import 'edit_gadget_screen.dart';
+import 'package:projecttwo/features/products/presentation/bloc/product_bloc.dart';
+import 'package:projecttwo/features/products/presentation/bloc/product_event.dart';
+import 'package:projecttwo/features/products/presentation/bloc/product_state.dart';
+import 'edit_product_screen.dart';
 
-class GadgetDetailScreen extends StatefulWidget {
-  final String gadgetId;
-  const GadgetDetailScreen({super.key, required this.gadgetId});
+class ProductDetailScreen extends StatefulWidget {
+  final int productId;
+  const ProductDetailScreen({super.key, required this.productId});
 
   @override
-  State<GadgetDetailScreen> createState() => _GadgetDetailScreenState();
+  State<ProductDetailScreen> createState() =>
+      _ProductDetailScreenState();
 }
 
-class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
+class _ProductDetailScreenState
+    extends State<ProductDetailScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<GadgetBloc>().add(LoadGadget(widget.gadgetId));
+    context
+        .read<ProductBloc>()
+        .add(LoadProduct(widget.productId));
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
@@ -27,15 +32,17 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete gadget?',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        title: const Text('Delete product?',
+            style: TextStyle(
+                fontWeight: FontWeight.w700, fontSize: 18)),
         content: const Text('This action cannot be undone.',
             style: TextStyle(color: AppTheme.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel',
-                style: TextStyle(color: AppTheme.textSecondary)),
+                style:
+                    TextStyle(color: AppTheme.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -50,7 +57,9 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
       ),
     );
     if (confirmed == true && context.mounted) {
-      context.read<GadgetBloc>().add(DeleteGadget(widget.gadgetId));
+      context
+          .read<ProductBloc>()
+          .add(DeleteProduct(widget.productId));
     }
   }
 
@@ -58,10 +67,9 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.bgSurface,
-      body: BlocConsumer<GadgetBloc, GadgetState>(
-        // listener handles side effects: navigation + SnackBars
+      body: BlocConsumer<ProductBloc, ProductState>(
         listener: (context, state) {
-          if (state is GadgetOperationSuccess) {
+          if (state is ProductOperationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Row(children: [
@@ -77,61 +85,69 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
                 margin: const EdgeInsets.all(16),
               ),
             );
-            // After delete the next state is GadgetsLoaded — pop
           }
-          if (state is GadgetsLoaded) {
+          if (state is ProductsLoaded) {
             Navigator.pop(context);
           }
         },
-        // builder renders UI
         builder: (context, state) {
-          if (state is GadgetLoading) {
+          if (state is ProductLoading) {
             return const Center(
               child: CircularProgressIndicator(
-                  color: AppTheme.surfaceDark, strokeWidth: 2),
+                  color: AppTheme.headerDark, strokeWidth: 2),
             );
           }
-          if (state is GadgetError) {
+          if (state is ProductError) {
             return Center(
               child: Text('Error: ${state.message}',
-                  style: const TextStyle(color: AppTheme.dangerRed)),
-            );
+                  style: const TextStyle(
+                      color: AppTheme.dangerRed)));
           }
-          if (state is GadgetDetailLoaded) {
-            final gadget = state.gadget;
-            final emoji = _emoji(gadget.data.category);
+          if (state is ProductDetailLoaded) {
+            final product = state.product;
 
             return Stack(
               children: [
                 CustomScrollView(
                   slivers: [
-                    // ── SliverAppBar with emoji hero ──
+                    // ── Hero image AppBar ──
                     SliverAppBar(
-                      expandedHeight: 260,
+                      expandedHeight: 300,
                       pinned: true,
-                      backgroundColor: AppTheme.surfaceDark,
+                      backgroundColor: AppTheme.headerDark,
                       leading: GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Container(
                           margin: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.9),
+                            color:
+                                Colors.white.withOpacity(0.9),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: AppTheme.surfaceDark,
-                              size: 18),
+                            Icons.arrow_back_ios_new_rounded,
+                            color: AppTheme.headerDark,
+                            size: 18,
+                          ),
                         ),
                       ),
                       flexibleSpace: FlexibleSpaceBar(
                         background: Container(
-                          color: AppTheme.categoryColor(
-                              gadget.data.category),
-                          child: Center(
-                            child: Text(emoji,
-                                style:
-                                    const TextStyle(fontSize: 80)),
+                          color: Colors.white,
+                          padding: const EdgeInsets.all(24),
+                          child: CachedNetworkImage(
+                            imageUrl: product.image,
+                            fit: BoxFit.contain,
+                            placeholder: (_, __) => const Center(
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 1.5,
+                                  color: AppTheme.textMuted),
+                            ),
+                            errorWidget: (_, __, ___) =>
+                                const Icon(
+                                    Icons.broken_image_outlined,
+                                    size: 64,
+                                    color: AppTheme.textMuted),
                           ),
                         ),
                       ),
@@ -144,50 +160,67 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
                         padding: const EdgeInsets.fromLTRB(
                             20, 24, 20, 120),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
                           children: [
+                            // Category + rating row
                             Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
+                                  padding:
+                                      const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 5),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.categoryColor(
-                                        gadget.data.category),
+                                    color: AppTheme.categoryBg(
+                                        product.category),
                                     borderRadius:
                                         BorderRadius.circular(20),
                                   ),
-                                  child: Text(gadget.data.category,
+                                  child: Text(product.category,
                                       style: TextStyle(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.categoryTextColor(
-                                            gadget.data.category),
+                                        fontWeight:
+                                            FontWeight.w700,
+                                        color: AppTheme
+                                            .categoryText(
+                                                product.category),
                                       )),
                                 ),
                                 const Spacer(),
-                                Text('${gadget.data.year}',
-                                    style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppTheme.textMuted)),
+                                const Icon(Icons.star_rounded,
+                                    size: 16,
+                                    color: AppTheme.accentAmber),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${product.rating.rate} (${product.rating.count})',
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      color:
+                                          AppTheme.textSecondary,
+                                      fontWeight:
+                                          FontWeight.w600),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 12),
-                            Text(gadget.name,
+                            const SizedBox(height: 14),
+                            // Title
+                            Text(product.title,
                                 style: const TextStyle(
-                                  fontSize: 24,
+                                  fontSize: 22,
                                   fontWeight: FontWeight.w800,
                                   color: AppTheme.textPrimary,
-                                  height: 1.25,
-                                  letterSpacing: -0.4,
+                                  height: 1.3,
+                                  letterSpacing: -0.3,
                                 )),
                             const SizedBox(height: 10),
+                            // Price
                             Text(
-                              '\$${gadget.data.price.toStringAsFixed(2)}',
+                              '\$${product.price.toStringAsFixed(2)}',
                               style: const TextStyle(
-                                fontSize: 30,
+                                fontSize: 32,
                                 fontWeight: FontWeight.w900,
-                                color: AppTheme.surfaceDark,
+                                color: AppTheme.headerDark,
                                 letterSpacing: -0.5,
                               ),
                             ),
@@ -204,21 +237,17 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
                                   color: AppTheme.textMuted,
                                 )),
                             const SizedBox(height: 8),
-                            Text(gadget.data.description,
+                            Text(product.description,
                                 style: const TextStyle(
                                   fontSize: 15,
                                   color: AppTheme.textSecondary,
                                   height: 1.65,
                                 )),
                             const SizedBox(height: 20),
-                            // Specs row
+                            // ID chip
                             _SpecChip(
-                                label: 'Year',
-                                value: '${gadget.data.year}'),
-                            const SizedBox(height: 8),
-                            _SpecChip(
-                                label: 'ID',
-                                value: gadget.id),
+                                label: 'Product ID',
+                                value: '#${product.id}'),
                           ],
                         ),
                       ),
@@ -228,17 +257,22 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
 
                 // ── Bottom action bar ──
                 Positioned(
-                  bottom: 0, left: 0, right: 0,
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
                   child: Container(
                     padding: EdgeInsets.fromLTRB(
-                      20, 12, 20,
+                      20,
+                      12,
+                      20,
                       MediaQuery.of(context).padding.bottom + 12,
                     ),
                     decoration: const BoxDecoration(
                       color: AppTheme.bgSurface,
                       border: Border(
                         top: BorderSide(
-                            color: AppTheme.borderLight, width: 0.5),
+                            color: AppTheme.borderLight,
+                            width: 0.5),
                       ),
                     ),
                     child: Row(
@@ -249,22 +283,25 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
                               await Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => BlocProvider.value(
-                                    value: context.read<GadgetBloc>(),
-                                    child: EditGadgetScreen(
-                                        gadget: gadget),
+                                  builder: (_) =>
+                                      BlocProvider.value(
+                                    value: context
+                                        .read<ProductBloc>(),
+                                    child: EditProductScreen(
+                                        product: product),
                                   ),
                                 ),
                               );
-                              // Re-load detail after returning from edit
                               if (context.mounted) {
-                                context.read<GadgetBloc>().add(
-                                    LoadGadget(widget.gadgetId));
+                                context.read<ProductBloc>().add(
+                                    LoadProduct(
+                                        widget.productId));
                               }
                             },
-                            icon: const Icon(Icons.edit_outlined,
+                            icon: const Icon(
+                                Icons.edit_outlined,
                                 size: 18),
-                            label: const Text('Edit Gadget'),
+                            label: const Text('Edit Product'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -272,7 +309,8 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
                           height: 52,
                           decoration: BoxDecoration(
                             color: AppTheme.dangerLight,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius:
+                                BorderRadius.circular(14),
                             border: Border.all(
                                 color: AppTheme.dangerBorder,
                                 width: 0.5),
@@ -281,9 +319,10 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
                             onPressed: () =>
                                 _confirmDelete(context),
                             icon: const Icon(
-                                Icons.delete_outline_rounded,
-                                color: AppTheme.dangerRed,
-                                size: 22),
+                              Icons.delete_outline_rounded,
+                              color: AppTheme.dangerRed,
+                              size: 22,
+                            ),
                           ),
                         ),
                       ],
@@ -298,16 +337,6 @@ class _GadgetDetailScreenState extends State<GadgetDetailScreen> {
       ),
     );
   }
-
-  String _emoji(String cat) {
-    switch (cat.toLowerCase()) {
-      case 'laptop':   return '💻';
-      case 'phone':    return '📱';
-      case 'tablet':   return '🖥️';
-      case 'wearable': return '⌚';
-      default:         return '🔌';
-    }
-  }
 }
 
 class _SpecChip extends StatelessWidget {
@@ -318,11 +347,13 @@ class _SpecChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding:
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderLight, width: 0.5),
+        border:
+            Border.all(color: AppTheme.borderLight, width: 0.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -1,47 +1,47 @@
 import 'package:dio/dio.dart';
-import 'package:projecttwo/features/gadgets/data/datasources/gadget_remote_datasource.dart';
-import 'package:projecttwo/features/gadgets/data/models/gadget.dart';
+import 'package:projecttwo/features/products/data/datasources/product_remote_datasource.dart';
+import 'package:projecttwo/features/products/data/models/product.dart';
 
-class GadgetRepository {
-  final GadgetRemoteDataSource dataSource;
+class ProductRepository {
+  final ProductRemoteDataSource dataSource;
 
-  GadgetRepository(this.dataSource);
+  ProductRepository(this.dataSource);
 
-  Future<List<Gadget>> getGadgets() async {
+  Future<List<Product>> getProducts() async {
     try {
-      return await dataSource.getGadgets();
+      return await dataSource.getProducts();
     } on DioException catch (e) {
       throw Exception(_handleDioError(e));
     }
   }
 
-  Future<Gadget> getGadget(String id) async {
+  Future<Product> getProduct(int id) async {
     try {
-      return await dataSource.getGadget(id);
+      return await dataSource.getProduct(id);
     } on DioException catch (e) {
       throw Exception(_handleDioError(e));
     }
   }
 
-  Future<Gadget> createGadget(Gadget gadget) async {
+  Future<Product> createProduct(Product product) async {
     try {
-      return await dataSource.createGadget(gadget);
+      return await dataSource.createProduct(product);
     } on DioException catch (e) {
       throw Exception(_handleDioError(e));
     }
   }
 
-  Future<Gadget> updateGadget(String id, Gadget gadget) async {
+  Future<Product> updateProduct(int id, Product product) async {
     try {
-      return await dataSource.updateGadget(id, gadget);
+      return await dataSource.updateProduct(id, product);
     } on DioException catch (e) {
       throw Exception(_handleDioError(e));
     }
   }
 
-  Future<void> deleteGadget(String id) async {
+  Future<void> deleteProduct(int id) async {
     try {
-      await dataSource.deleteGadget(id);
+      await dataSource.deleteProduct(id);
     } on DioException catch (e) {
       throw Exception(_handleDioError(e));
     }
